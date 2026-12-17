@@ -152,7 +152,17 @@ python generic/train.py --data faces.npy --out runs/faces          # add --dims 
 python generic/recover.py --run runs/faces
 ```
 
-`recover.py` writes the atlas and reports how well different seeds agree, next to two controls
+The 3D shape populations of the paper (ModelNet40 airplane and chair) are rebuilt with
+`generic/prepare_modelnet.py`, which needs `pyarrow`:
+
+```bash
+huggingface-cli download jxie/modelnet40 --repo-type dataset --local-dir modelnet40
+python generic/prepare_modelnet.py --raw modelnet40/data --category airplane --out airplane.npy
+python generic/train.py --data airplane.npy --out runs/airplane --dims 3
+python generic/recover.py --run runs/airplane
+```
+
+`generic/recover.py` writes the atlas and reports how well different seeds agree, next to two controls
 (stochastic sampling and deterministic DDIM). The atlas is only as coherent as the population:
 objects that vary in pose or framing give a blurred atlas.
 
