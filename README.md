@@ -34,15 +34,20 @@ Tested with Python 3.9, PyTorch 2.1.2 and CUDA 11.8.
 
 ## Weights
 
-| file | what it is | where it comes from |
-|---|---|---|
-| `PatchVolume4x_s2.ckpt` | autoencoder, needed for every 3D atlas | [3D-MedDiffusion release](https://drive.google.com/drive/folders/1h1Ina5iUkjfSAyvM5rUs4n1iqg33zB-J) |
-| `BiFlowNet_4x.pt` | released generator, "Ours (off-the-shelf)" | same |
-| `age_cond_mixjit.pt` | our fine-tuned, age-conditioned generator | downloaded automatically from [our Hugging Face repository](https://huggingface.co/shijianjian/Atlas-In-Diffusion) |
-| `ddpm2d_chestxray_128.pt` | our 2D chest X-ray model | downloaded automatically |
+| file | size | what it is | where it comes from |
+|---|---|---|---|
+| `PatchVolume4x_s2.ckpt` | 0.2 GB | autoencoder, needed for every 3D atlas | [3D-MedDiffusion release](https://drive.google.com/drive/folders/1h1Ina5iUkjfSAyvM5rUs4n1iqg33zB-J) |
+| `BiFlowNet_4x.pt` | 2.5 GB | released generator, "Ours (off-the-shelf)" | same |
+| `age_cond_mixjit.pt` | 1.3 GB | our fine-tuned, age-conditioned generator | downloaded automatically from [our Hugging Face repository](https://huggingface.co/shijianjian/Atlas-In-Diffusion) |
+| `ddpm2d_chestxray_128.pt` | 0.6 GB | our 2D chest X-ray model | downloaded automatically |
 
 Download the two 3D-MedDiffusion files by hand and put them in `weights/` (or in any folder
 named by `ATLAS_WEIGHTS_DIR`). A file found there is always used in place of a download.
+Our own files are fetched on first use and kept in the Hugging Face cache.
+
+`age_cond_mixjit.pt` (md5 `0deab765d4425d8110e115f51d314169`) is the model of the paper. The
+earlier release used an older checkpoint, `age_cond.pt`, which stays on the Hugging Face
+repository and still runs with `python recover.py --weights age_cond.pt --age 50`.
 
 ## Recover an atlas
 
@@ -120,6 +125,8 @@ repeatability for speed.
 `eval/brain_eval.py` reproduces the protocol of Table 1 on IBSR18, Mindboggle101 and ABIDE:
 Dice, centrality, displacement and SDlogJ under one ANTs registration per subject. Data
 layout, download instructions and expected numbers are in [eval/README.md](eval/README.md).
+Atlases recovered with this code give the paper's numbers on IBSR18 and Mindboggle101, for
+example Dice 0.733 (released generator) and 0.742 (fine-tuned) on IBSR18.
 
 ```bash
 pip install -r requirements-eval.txt
