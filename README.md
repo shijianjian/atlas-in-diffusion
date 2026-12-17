@@ -23,6 +23,31 @@ atlas-specific training are involved, and a pretrained model can be used as rele
   </tr>
 </table>
 
+The atlases are full 3D volumes. Below, the T1 brain atlas recovered from the released
+3D-MedDiffusion generator, and the atlases of two ModelNet40 shape categories recovered from a
+small voxel diffusion model trained with `generic/`.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="examples/3d/t1_brain.gif" width="200"/></td>
+    <td align="center"><img src="examples/3d/airplane.gif" width="200"/></td>
+    <td align="center"><img src="examples/3d/chair.gif" width="200"/></td>
+  </tr>
+  <tr>
+    <td align="center">T1 brain, 192³</td>
+    <td align="center">airplane, 32³</td>
+    <td align="center">chair, 32³</td>
+  </tr>
+</table>
+
+<p align="center"><img src="examples/3d/t1_brain_slices.png" width="620"/></p>
+
+These views are made with `scripts/render3d.py` (needs `scikit-image`):
+
+```bash
+python scripts/render3d.py outputs/t1_brain.nii.gz --out examples/3d/t1_brain --level 0.4 --max_size 128
+```
+
 ## Install
 
 ```bash
@@ -183,6 +208,7 @@ train/              preprocessing, latent encoding, fine-tuning
 generic/            small DDPM for other populations: training, recovery, controls
 tests/              metric test suite and pipeline tests
 scripts/compare.py  compare an atlas with a reference volume
+scripts/render3d.py rotating surface and orthogonal slices of a 3D atlas
 ```
 
 ## Citation
