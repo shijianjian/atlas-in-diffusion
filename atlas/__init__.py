@@ -1,5 +1,5 @@
-"""Atlas-In-Diffusion: recover a population brain atlas from a pretrained diffusion
-model by running its reverse process deterministically. See recover.py."""
+"""Recover the intrinsic atlas of a pretrained diffusion model by iterating the posterior mean
+of its reverse process. See recover.py."""
 import os as _os, sys as _sys
 
 # make the bundled model code (ddpm/, AutoEncoder/) importable everywhere

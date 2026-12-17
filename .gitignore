@@ -1,7 +1,11 @@
 outputs/
+results/
+runs/
+weights/
 *.nii.gz
 __pycache__/
 *.pyc
+.pytest_cache/
 .ipynb_checkpoints/
-dcgm/
-weights/
+tests/_refclones/
+.venv/

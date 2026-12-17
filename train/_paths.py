@@ -1,0 +1,5 @@
+"""Make the repository root importable when a script in train/ is run directly."""
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)

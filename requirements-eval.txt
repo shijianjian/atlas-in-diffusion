@@ -1,0 +1,3 @@
+# Additional packages for eval/ (registration benchmark) and tests/.
+antspyx==0.6.1
+pytest

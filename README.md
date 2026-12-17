@@ -1,21 +1,12 @@
-# Atlas-In-Diffusion
+# Atlases Are Already Inside
 
-**Population atlases — the canonical anatomical templates at the heart of medical
-image analysis — have always had to be *built*: assemble a large cohort, then run
-expensive image registration, hand-tuned for each anatomy and modality.**
+Code for **"Atlases Are Already Inside: Recovering Population Templates from Pretrained
+Diffusion Models"** (ICLR 2027), by Jian Shi, John Femiani and Peter Wonka.
 
-We show that step is unnecessary. A diffusion model trained only to *generate*
-medical images already contains the atlas of its population, and it can be
-**recovered in a single inference pass** — no cohort, no registration, no
-atlas-specific training. One command produces coherent templates across organs and
-modalities (brain MRI, CT, chest X-ray, …) and, from an age-conditioned model, a
-whole family of age-specific atlases on demand.
-
-This reframes atlas construction as a *byproduct of inference*, and repositions
-pretrained generative models as reusable representations of population anatomy.
-
-From *"Atlases Are Already Inside: Recovering Population Templates from Pretrained
-Diffusion Models."*
+A diffusion model trained only to generate images of a population already contains a template
+of that population. Running its reverse process without the noise term, from any random seed,
+converges to one image: the *intrinsic atlas*. No registration, no optimisation and no
+atlas-specific training are involved, and a pretrained model can be used as released.
 
 <table align="center">
   <tr>
@@ -32,105 +23,168 @@ Diffusion Models."*
   </tr>
 </table>
 
-## Quick start
+## Install
 
 ```bash
-pip install -r requirements.txt      # (install torch for your CUDA build first — see requirements.txt)
+pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
+pip install -r requirements.txt
 ```
 
-Recover a population atlas with one command. **3D anatomical atlases** from the
-original pretrained generator (writes a NIfTI volume + a PNG preview):
-
-```bash
-python recover.py                 # T1 brain  -> outputs/t1_brain.nii.gz
-python recover.py --class 4       # T2 brain  -> outputs/t2_brain.nii.gz
-python recover.py --class 2       # leg CT    -> outputs/leg_ct.nii.gz
-```
-
-**2D modality atlas** from a lightweight pixel-space DDPM (writes a PNG):
-
-```bash
-python recover.py --domain chestxray     # chest X-ray -> outputs/chestxray.png
-```
-
-Other base-model anatomy classes: `0` head-neck CT, `1` chest-abdomen CT,
-`2` leg CT, `3` T1 brain, `4` T2 brain, `5` abdomen MR, `6` knee MR.
-
-### Which model
-
-The generator is selected by the flags — no separate model switch:
-
-| command | model used |
-|---|---|
-| `python recover.py` | **base** generator (default) |
-| `python recover.py --class 4` | **base** generator, a different anatomy class |
-| `python recover.py --age 70` | **age-conditioned** generator (experimental, see below) |
+Tested with Python 3.9, PyTorch 2.1.2 and CUDA 11.8.
 
 ## Weights
 
-- **3D-MedDiffusion weights** — download from the authors' Google Drive:
-  **https://drive.google.com/drive/folders/1h1Ina5iUkjfSAyvM5rUs4n1iqg33zB-J**
-  and place them in the repo's `weights/` folder (or any folder, then set
-  `ATLAS_WEIGHTS_DIR`):
-  - `PatchVolume4x_s2.ckpt` — the autoencoder (required for every atlas)
-  - `BiFlowNet_4x.pt` — the base generator (for the default / `--class` atlases)
-- **Age model** (`age_cond.pt`) — fetched automatically from our
-  [HF repo](https://huggingface.co/shijianjian/Atlas-In-Diffusion) when you use `--age`.
+| file | what it is | where it comes from |
+|---|---|---|
+| `PatchVolume4x_s2.ckpt` | autoencoder, needed for every 3D atlas | [3D-MedDiffusion release](https://drive.google.com/drive/folders/1h1Ina5iUkjfSAyvM5rUs4n1iqg33zB-J) |
+| `BiFlowNet_4x.pt` | released generator, "Ours (off-the-shelf)" | same |
+| `age_cond_mixjit.pt` | our fine-tuned, age-conditioned generator | downloaded automatically from [our Hugging Face repository](https://huggingface.co/shijianjian/Atlas-In-Diffusion) |
+| `ddpm2d_chestxray_128.pt` | our 2D chest X-ray model | downloaded automatically |
 
-## More (base model)
+Download the two 3D-MedDiffusion files by hand and put them in `weights/` (or in any folder
+named by `ATLAS_WEIGHTS_DIR`). A file found there is always used in place of a download.
 
-```bash
-python recover.py                          # T1 brain atlas
-python recover.py --class 4                # a different anatomy class
-```
-
-| flag | meaning | default |
-|------|---------|---------|
-| `--class` | anatomy-class token for the base model (3 = T1 brain) | 3 |
-| `--out` | output directory | `outputs/` |
-| `--seed` | optional seed for a fixed initial `x_T` | unset |
-| `--tstar` | early-stopping time (lower = more detail) | 99 |
-
-## Age-conditioned atlases
+## Recover an atlas
 
 ```bash
-python recover.py --age 50                 # one age
-python recover.py --ages 20,40,60          # a family
+python recover.py                      # T1 brain, released generator     -> outputs/t1_brain.nii.gz
+python recover.py --class 4            # T2 brain; classes are listed by --help
+python recover.py --finetuned          # T1 brain, fine-tuned generator   -> outputs/t1_brain_finetuned.nii.gz
+python recover.py --age 50             # age-specific atlas               -> outputs/age50.nii.gz
+python recover.py --ages 25,45,65      # a family of age-specific atlases
+python recover.py --domain chestxray   # 2D chest X-ray                   -> outputs/chestxray.png
 ```
 
-> **Note.** The age-conditioned generator is a proof-of-concept fine-tuned on a
-> **small dataset**. Its atlases are softer, and — unlike the base model — recovery
-> is **not fully stable across random initializations**. Treat these results as
-> illustrative of the *conditioning* idea, not as production atlases. The paper's
-> quantitative age results average several random-seed recoveries to smooth out
-> this variation.
+The three T1 read-outs correspond to the paper as follows.
 
-Age flags: `--age N` / `--ages a,b,c` (years), `--cfg` (age guidance scale, default 1.0).
+| command | paper |
+|---|---|
+| `python recover.py` | Ours (off-the-shelf) |
+| `python recover.py --finetuned` | Ours (fine-tuned): the fine-tuned generator with its null age token |
+| `python recover.py --age N` | age-conditioned family; the paper reports ages 22 to 75 |
 
-## Requirements
+<table align="center">
+  <tr>
+    <td align="center"><img src="examples/age_family/age25.png" width="110"/></td>
+    <td align="center"><img src="examples/age_family/age35.png" width="110"/></td>
+    <td align="center"><img src="examples/age_family/age45.png" width="110"/></td>
+    <td align="center"><img src="examples/age_family/age55.png" width="110"/></td>
+    <td align="center"><img src="examples/age_family/age65.png" width="110"/></td>
+    <td align="center"><img src="examples/age_family/age75.png" width="110"/></td>
+  </tr>
+  <tr>
+    <td align="center">25</td><td align="center">35</td><td align="center">45</td>
+    <td align="center">55</td><td align="center">65</td><td align="center">75</td>
+  </tr>
+</table>
 
-GPU memory depends on which recovery you run:
+Options: `--seed` (starting noise, default 0), `--tstar` (stopping time, default 99),
+`--cfg` (age guidance scale, default 1), `--weights` (another fine-tuned checkpoint),
+`--out` (output folder).
 
-| recovery | GPU |
-|----------|-----|
-| **3D atlases** (`recover.py`, `--class`, `--age`) | **A100 (80 GB)** — the 3D latent-diffusion model is memory-heavy, especially the larger anatomies (e.g. leg CT at 256³) |
-| **2D atlases** (`--domain chestxray`) | runs comfortably on a **V100** (16–32 GB) |
+Of the seven anatomy classes of the released generator, T1 brain, T2 brain, leg CT and knee MR
+give a sharp atlas. Chest-abdomen CT and head-neck CT converge to a blurred image and abdomen
+MR does not converge across seeds; the paper analyses these as failure cases of populations
+that are not coherent.
 
-Everything runs on CPU too, but very slowly. Tested with Python 3.11, PyTorch
-2.1.2 (CUDA 11.8).
+### Cost
 
-## Example atlases
+Measured with the default settings, one atlas:
 
-`examples/` holds PNG previews; the full NIfTI volumes are on
-[Hugging Face](https://huggingface.co/shijianjian/Atlas-In-Diffusion).
+| atlas | GPU | time | peak GPU memory |
+|---|---|---|---|
+| 3D, 48³ latent (T1/T2 brain) | V100 32 GB | 2.8 min | 18 GB |
+| 3D, 48³ latent (T1/T2 brain) | RTX 3090 24 GB | 4.2 min | same; the GPU must be otherwise free |
+| 2D chest X-ray | V100 | 35 s | under 1 GB |
 
+The other anatomy classes use larger latents and need more memory.
 
-## Acknoledgement
-`atlas/_vendor/ddpm/` and `atlas/_vendor/AutoEncoder/` are a frozen copy of the
-model code from **3D-MedDiffusion**
-(https://github.com/ShanghaiTech-IMPACT/3D-MedDiffusion, arXiv:2412.13059), with
-age-conditioning added to `BiFlowNet.py` and the deterministic recovery operator in
-`trajectory.py` contributed by this work. Respect the 3D-MedDiffusion license and
-retain this attribution. 3D-MedDiffusion itself builds on
-[latent-diffusion](https://github.com/CompVis/latent-diffusion) and
-[medicaldiffusion](https://github.com/firasgit/medicaldiffusion).
+### Reproducibility
+
+Recovery is seeded and runs cuDNN in deterministic mode, so repeating a command on one machine
+gives a bit-identical file. Across GPU models and software versions the result changes
+slightly, because the floating-point differences of about 900 denoiser calls accumulate. The
+atlases used in the paper were produced before deterministic mode was added, so they are not
+reproduced byte for byte either. Compare with a tolerance:
+
+```bash
+python scripts/compare.py outputs/t1_brain.nii.gz reference/t1_brain_offtheshelf.nii.gz
+```
+
+A recovery on a V100 and one on an RTX 3090 both match the paper's two reference atlases with
+correlation 1.0000 and SSIM of at least 0.9997. Set `ATLAS_NONDETERMINISTIC=1` to trade
+repeatability for speed.
+
+## Evaluate an atlas as a registration target
+
+`eval/brain_eval.py` reproduces the protocol of Table 1 on IBSR18, Mindboggle101 and ABIDE:
+Dice, centrality, displacement and SDlogJ under one ANTs registration per subject. Data
+layout, download instructions and expected numbers are in [eval/README.md](eval/README.md).
+
+```bash
+pip install -r requirements-eval.txt
+python eval/brain_eval.py --template outputs/t1_brain.nii.gz --dataset ibsr18 --data_root DATA
+pytest                                 # metric test suite (41 checks) and pipeline tests
+```
+
+## Fine-tune the generator on your own T1 cohort
+
+This is the recipe of the paper's fine-tuned model. Scans must be skull-stripped first.
+
+```bash
+python recover.py                                                        # atlas that defines the model's grid
+python train/preprocess.py --target outputs/t1_brain.nii.gz in.nii.gz prep/subject_prep.nii.gz
+python train/encode_latents.py --prep prep --out latents
+python train/finetune_age.py --table table.csv --out checkpoints/age_cond   # table.csv: columns latent, age
+python recover.py --weights checkpoints/age_cond/ckpt_final.pt --age 50
+```
+
+The defaults are the paper's setting: 80,000 steps at batch size 2, about 8 hours on a V100.
+
+## Other populations
+
+`generic/` holds the small pixel- and voxel-space DDPM used for the paper's non-medical
+domains, for use on your own data: a `.npy` array of images `(N, H, W, 3)` or volumes
+`(N, D, H, W)`.
+
+```bash
+python generic/train.py --data faces.npy --out runs/faces          # add --dims 3 for volumes
+python generic/recover.py --run runs/faces
+```
+
+`recover.py` writes the atlas and reports how well different seeds agree, next to two controls
+(stochastic sampling and deterministic DDIM). The atlas is only as coherent as the population:
+objects that vary in pose or framing give a blurred atlas.
+
+## Repository layout
+
+```
+recover.py          command-line recovery (3D medical, 2D chest X-ray)
+atlas/              recovery pipeline, checkpoint resolution, bundled model code (_vendor/)
+eval/               registration benchmark and metrics
+train/              preprocessing, latent encoding, fine-tuning
+generic/            small DDPM for other populations: training, recovery, controls
+tests/              metric test suite and pipeline tests
+scripts/compare.py  compare an atlas with a reference volume
+```
+
+## Citation
+
+```bibtex
+@inproceedings{shi2027atlases,
+  title     = {Atlases Are Already Inside: Recovering Population Templates from Pretrained Diffusion Models},
+  author    = {Shi, Jian and Femiani, John and Wonka, Peter},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}
+```
+
+## Acknowledgement
+
+`atlas/_vendor/ddpm/` and `atlas/_vendor/AutoEncoder/` are a copy of the model code of
+[3D-MedDiffusion](https://github.com/ShanghaiTech-IMPACT/3D-MedDiffusion) (arXiv:2412.13059),
+with age conditioning added to `BiFlowNet.py`. The posterior-mean iteration in the two
+`trajectory.py` files is this work. `atlas/_vendor/ddpm2d/model.py` follows
+[denoising-diffusion-pytorch](https://github.com/lucidrains/denoising-diffusion-pytorch).
+The metric functions in `eval/metrics.py` are ported from
+[Learn2Reg](https://github.com/MDL-UzL/L2R) and [VoxelMorph](https://github.com/voxelmorph/voxelmorph).

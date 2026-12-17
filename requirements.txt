@@ -1,12 +1,13 @@
-# Install torch (and a matching torchvision) for your CUDA build first, e.g.:
+# Recovery, training and the 2D/3D examples. Versions are those used for the paper.
+# Install PyTorch for your CUDA build first, for example:
 #   pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
 torch==2.1.2
+torchvision==0.16.2
 torchio==0.18.73
-pytorch-lightning==1.5.1
+pytorch-lightning==1.5.1  # base class of the released autoencoder
 omegaconf==2.1.2          # needed to unpickle the autoencoder checkpoint's saved config
-numpy==1.26.4
+numpy==1.25.2
 scipy==1.11.2
-scikit-image==0.21.0
 matplotlib==3.6.0
 einops==0.6.1
 einops-exts==0.0.4
@@ -14,5 +15,5 @@ timm==0.6.12
 nibabel==5.2.0
 Pillow==9.3.0
 tqdm==4.66.1
+requests
 huggingface-hub==0.22.0
-
