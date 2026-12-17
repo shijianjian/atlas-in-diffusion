@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--class", dest="cls", type=int, default=3,
                     help="anatomy class of the released generator: 0 head-neck CT, 1 chest-abdomen CT, "
                          "2 leg CT, 3 T1 brain (default), 4 T2 brain, 5 abdomen MR, 6 knee MR")
-    ap.add_argument("--weights", help="path to a fine-tuned generator checkpoint (overrides the default)")
+    ap.add_argument("--weights", help="fine-tuned generator checkpoint: a path, or a file name of our Hugging Face repository")
     ap.add_argument("--out", default="outputs", help="output directory (default: outputs/)")
     ap.add_argument("--seed", type=int, default=0, help="seed of the starting noise x_T (default 0)")
     ap.add_argument("--tstar", type=int, default=None,

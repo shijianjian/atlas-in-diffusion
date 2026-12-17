@@ -89,6 +89,8 @@ def load_models(finetuned=False, weights=None):
     """
     if weights is None:
         weights = hf.finetuned_generator() if finetuned else hf.base_generator()
+    elif not os.path.exists(weights):
+        weights = hf.finetuned_generator(os.path.basename(weights))   # a file name of our Hugging Face repository
     model = BiFlowNet(**BIFLOWNET_KWARGS, age_condition=finetuned).to(DEVICE)
     sd = torch.load(weights, map_location="cpu")
     load_state_dict_checked(model, sd.get("ema", sd))
