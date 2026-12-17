@@ -1,7 +1,26 @@
-# Atlases Are Already Inside
+<h1 align="center">Atlases Are Already Inside:<br>Recovering Population Templates from Pretrained Diffusion Models</h1>
 
-Code for **"Atlases Are Already Inside: Recovering Population Templates from Pretrained
-Diffusion Models"** (ICLR 2027), by Jian Shi, John Femiani and Peter Wonka.
+<p align="center">
+  Jian Shi<sup>1</sup> &nbsp;·&nbsp; John Femiani<sup>2</sup> &nbsp;·&nbsp; Peter Wonka<sup>1</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup>KAUST &nbsp;&nbsp; <sup>2</sup>Miami University
+</p>
+
+<p align="center"><b>ICLR 2027</b></p>
+
+<p align="center">
+  <a href="https://arxiv.org/abs/2609.30566"><img src="https://img.shields.io/badge/arXiv-2609.30566-b31b1b" alt="Paper on arXiv"/></a>
+  <a href="https://huggingface.co/shijianjian/Atlas-In-Diffusion"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Weights-ffc107" alt="Weights on Hugging Face"/></a>
+  <a href="#citation"><img src="https://img.shields.io/badge/Cite-BibTeX-4c6ef5" alt="Citation"/></a>
+</p>
+
+<p align="center">
+  <img src="examples/3d/t1_brain.gif" width="190"/>
+  <img src="examples/3d/airplane.gif" width="190"/>
+  <img src="examples/3d/chair.gif" width="190"/>
+</p>
 
 A diffusion model trained only to generate images of a population already contains a template
 of that population. Running its reverse process without the noise term, from any random seed,
@@ -23,22 +42,10 @@ atlas-specific training are involved, and a pretrained model can be used as rele
   </tr>
 </table>
 
-The atlases are full 3D volumes. Below, the T1 brain atlas recovered from the released
-3D-MedDiffusion generator, and the atlases of two ModelNet40 shape categories recovered from a
-small voxel diffusion model trained with `generic/`.
-
-<table align="center">
-  <tr>
-    <td align="center"><img src="examples/3d/t1_brain.gif" width="200"/></td>
-    <td align="center"><img src="examples/3d/airplane.gif" width="200"/></td>
-    <td align="center"><img src="examples/3d/chair.gif" width="200"/></td>
-  </tr>
-  <tr>
-    <td align="center">T1 brain, 192³</td>
-    <td align="center">airplane, 32³</td>
-    <td align="center">chair, 32³</td>
-  </tr>
-</table>
+The atlases are full 3D volumes. The animations at the top show the T1 brain atlas (192³)
+recovered from the released 3D-MedDiffusion generator, and the atlases of two ModelNet40 shape
+categories, airplane and chair (32³), recovered from a small voxel diffusion model trained
+with `generic/`. Below, three orthogonal slices of the brain atlas.
 
 <p align="center"><img src="examples/3d/t1_brain_slices.png" width="620"/></p>
 
